@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cammory - Belajar Videografi</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.8/css/line.css">
+    
+    <style type="text/tailwindcss">
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #FFEADD, #FFCDB2); position: relative; min-height: 100vh; }
+        body::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect fill="%23FEF5E3" width="800" height="800"/><g fill-rule="evenodd"><circle fill="%23F58D1D" cx="400" cy="400" r="100"/><circle fill="%23FEF5E3" cx="400" cy="400" r="80"/></g></svg>'); background-size: 50px; opacity: 0.02; pointer-events: none; }
+        .page { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-link.active { background-color: #F58D1D; color: white; }
+        .tab-active { border-color: #F58D1D; color: #F58D1D; font-weight: 600; }
+        .quiz-option:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .quiz-option.correct { background-color: #4ade80; color: white; border-color: #4ade80; }
+        .quiz-option.incorrect { background-color: #f87171; color: white; border-color: #f87171; }
+        .prose h3 { @apply text-2xl font-bold mt-8 mb-4 text-c-text; }
+        .prose h4 { @apply text-xl font-bold mt-6 mb-3 text-c-text/90; }
+        .prose p, .prose li { @apply text-c-text/80 leading-relaxed; }
+        .prose ul, .prose ol { @apply list-disc list-inside space-y-3; }
+        .prose strong { @apply font-semibold text-c-primary; }
+        .prose .highlight { @apply bg-c-primary/10 p-4 rounded-2xl my-4; }
+        .badge-locked { filter: grayscale(100%); opacity: 0.5; }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'c-primary': '#F58D1D', 'c-secondary': '#FEF5E3', 'c-accent': '#E54D2E', 'c-text': '#422006', },
+                    borderRadius: { '4xl': '2rem' }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-c-text">
+    
+    <header id="navbar" class="bg-c-secondary/80 backdrop-blur-lg sticky top-0 z-50 shadow-md px-4 md:px-8 py-3 hidden">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="nav-link-logo text-3xl font-bold text-c-primary" data-page="home">Cammory</a>
+            <div class="hidden md:flex items-center space-x-2 bg-white/50 rounded-full p-1">
+                <a href="#" class="nav-link px-4 py-2 rounded-full transition-colors active" data-page="home">Beranda</a>
+                <a href="#" class="nav-link px-4 py-2 rounded-full transition-colors" data-page="materials">Materi</a>
+                <a href="#" class="nav-link px-4 py-2 rounded-full transition-colors" data-page="simulator">Simulasi</a>
+                <a href="#" class="nav-link px-4 py-2 rounded-full transition-colors" data-page="quiz">Kuis</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="#" id="profile-link" class="nav-link" data-page="profile"><div id="profile-avatar" class="w-10 h-10 bg-c-primary rounded-full flex items-center justify-center text-white font-bold text-lg">A</div></a>
+                <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-c-text"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg></button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden mt-4">
+             <a href="#" class="nav-link block py-2 px-4 text-sm rounded-full mb-1" data-page="home">Beranda</a>
+             <a href="#" class="nav-link block py-2 px-4 text-sm rounded-full mb-1" data-page="materials">Materi</a>
+             <a href="#" class="nav-link block py-2 px-4 text-sm rounded-full mb-1" data-page="simulator">Simulasi</a>
+             <a href="#" class="nav-link block py-2 px-4 text-sm rounded-full" data-page="quiz">Kuis</a>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <div id="page-login" class="page p-4 md:p-8">
+            <div class="max-w-md mx-auto mt-16">
+                <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 md:p-12 shadow-2xl text-center">
+                    <h1 class="text-4xl font-bold text-c-primary mb-2">Login</h1>
+                    <p class="text-c-text/70 mb-8">Selamat datang kembali!</p>
+                    <form id="login-form" class="space-y-4">
+                        <input type="email" id="login-email" placeholder="Email" class="w-full p-4 bg-white/70 border-2 border-transparent focus:border-c-primary focus:ring-0 rounded-2xl transition" required>
+                        <input type="password" id="login-password" placeholder="Password" class="w-full p-4 bg-white/70 border-2 border-transparent focus:border-c-primary focus:ring-0 rounded-2xl transition" required>
+                        <button type="submit" class="w-full bg-c-primary text-white font-bold py-4 px-6 rounded-full hover:bg-c-accent transition-transform transform hover:scale-105 shadow-lg text-xl">Masuk</button>
+                    </form>
+                    <p class="text-sm text-c-text/70 mt-6">
+                        Belum punya akun? <a href="#" class="font-semibold text-c-primary hover:underline nav-btn" data-page="register">Daftar di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-register" class="page hidden p-4 md:p-8">
+            <div class="max-w-md mx-auto mt-16">
+                <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 md:p-12 shadow-2xl text-center">
+                    <h1 class="text-4xl font-bold text-c-primary mb-2">Buat Akun</h1>
+                    <p class="text-c-text/70 mb-8">Mulai perjalanan sinematografimu.</p>
+                    <form id="register-form" class="space-y-4">
+                        <input type="text" id="register-name" placeholder="Nama Lengkap" class="w-full p-4 bg-white/70 border-2 border-transparent focus:border-c-primary focus:ring-0 rounded-2xl transition" required>
+                        <input type="email" id="register-email" placeholder="Email" class="w-full p-4 bg-white/70 border-2 border-transparent focus:border-c-primary focus:ring-0 rounded-2xl transition" required>
+                        <input type="password" id="register-password" placeholder="Password" class="w-full p-4 bg-white/70 border-2 border-transparent focus:border-c-primary focus:ring-0 rounded-2xl transition" required>
+                        <button type="submit" class="w-full bg-c-primary text-white font-bold py-4 px-6 rounded-full hover:bg-c-accent transition-transform transform hover:scale-105 shadow-lg text-xl">Daftar</button>
+                    </form>
+                    <p class="text-sm text-c-text/70 mt-6">
+                        Sudah punya akun? <a href="#" class="font-semibold text-c-primary hover:underline nav-btn" data-page="login">Login di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="page-home" class="page hidden p-4 md:p-8">
+             <div class="max-w-7xl mx-auto">
+                 <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 md:p-12 mb-8 grid md:grid-cols-2 items-center gap-8">
+                     <div><h1 id="welcome-message" class="text-4xl md:text-5xl font-bold text-c-primary mb-2">Selamat Datang!</h1><p class="text-c-text/80 text-lg">Siap untuk merekam sesuatu yang luar biasa hari ini?</p></div>
+                     <div class="hidden md:block"><img src="https://images.unsplash.com/photo-1542038784-56e98e742998?q=80&w=2070&auto=format&fit=crop" alt="Peralatan videografi" class="rounded-3xl w-full h-48 object-cover"></div>
+                 </div>
+                  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                     <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8"><h2 class="text-2xl font-bold text-c-text mb-4">Lanjutkan Belajar</h2><p class="text-c-text/80 mb-4">Terakhir kamu mempelajari <span class="font-semibold text-c-primary">Level 2: Dasar Teknis</span>.</p><button class="nav-btn bg-c-primary text-white font-bold py-3 px-6 rounded-full hover:bg-c-accent transition-transform transform hover:scale-105 shadow-lg" data-page="materials">Lompat Kembali</button></div>
+                     <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8"><h2 class="text-2xl font-bold text-c-text mb-4">Progres Kamu</h2><div class="space-y-3"><div class="flex justify-between items-center"><span>Penyelesaian Keseluruhan</span><span id="progress-percentage-text" class="font-bold text-c-primary">0%</span></div><div class="w-full bg-white/50 rounded-full h-4"><div id="progress-bar" class="bg-c-accent h-4 rounded-full" style="width: 0%;"></div></div></div></div>
+                     <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 md:col-span-2 lg:col-span-1"><h2 class="text-2xl font-bold text-c-text mb-4">Aksi Cepat</h2><div class="flex flex-col space-y-3"><button class="nav-btn w-full text-left bg-white/50 p-4 rounded-2xl font-semibold hover:bg-c-primary hover:text-white transition" data-page="simulator">Simulasi Kamera</button><button class="nav-btn w-full text-left bg-white/50 p-4 rounded-2xl font-semibold hover:bg-c-primary hover:text-white transition" data-page="quiz">Ambil Kuis</button></div></div>
+                 </div>
+             </div>
+        </div>
+
+        <div id="page-materials" class="page hidden p-4 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12"><h1 class="text-4xl md:text-5xl font-bold text-c-primary">Jelajahi Semua Materi</h1><p class="text-c-text/80 mt-2 text-lg">Pilih jalur belajar yang sesuai dengan tingkat keahlianmu.</p></div>
+                <div id="material-tabs-container" class="mb-8">
+                    <div class="border-b border-c-primary/20">
+                        <nav class="-mb-px flex flex-wrap justify-center" aria-label="Tabs">
+                            <button class="material-tab whitespace-nowrap py-4 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base border-transparent text-c-text/70 hover:text-c-primary hover:border-c-primary/50 tab-active" data-level="1">Level 1: Pengenalan</button>
+                            <button class="material-tab whitespace-nowrap py-4 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base border-transparent text-c-text/70 hover:text-c-primary hover:border-c-primary/50" data-level="2">Level 2: Dasar Teknis</button>
+                            <button class="material-tab whitespace-nowrap py-4 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base border-transparent text-c-text/70 hover:text-c-primary hover:border-c-primary/50" data-level="3">Level 3: Komposisi</button>
+                            <button class="material-tab whitespace-nowrap py-4 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base border-transparent text-c-text/70 hover:text-c-primary hover:border-c-primary/50" data-level="4">Level 4: Lanjutan</button>
+                            <button class="material-tab whitespace-nowrap py-4 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base border-transparent text-c-text/70 hover:text-c-primary hover:border-c-primary/50" data-level="5">Level 5: Profesional</button>
+                        </nav>
+                    </div>
+                </div>
+                <div id="material-content-container"></div>
+            </div>
+        </div>
+        
+        <div id="page-material-detail" class="page hidden p-4 md:p-8">
+             <div class="max-w-4xl mx-auto">
+                 <button class="nav-btn mb-8 flex items-center font-semibold text-c-text/80 hover:text-c-primary" data-page="materials"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>Kembali ke Daftar Materi</button>
+                 <div id="material-detail-content" class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 md:p-12"></div>
+            </div>
+        </div>
+
+        <div id="page-simulator" class="page hidden p-4 md:p-8">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-8"><h1 class="text-4xl md:text-5xl font-bold text-c-primary">Simulasi Kamera</h1><p class="text-c-text/80 mt-2 text-lg">Eksperimen dengan segitiga exposure secara real-time.</p></div>
+                <div class="grid lg:grid-cols-3 gap-8 items-start">
+                    <div class="lg:col-span-2 bg-c-secondary rounded-4xl p-4 shadow-lg">
+                        <div id="simulator-viewfinder" class="relative w-full aspect-video bg-black rounded-3xl overflow-hidden">
+                            <img id="simulator-image" src="https://images.unsplash.com/photo-1502920514313-52581002a659?auto=format&fit=crop&w=2067&q=80" class="w-full h-full object-cover transition-all duration-300">
+                            <div class="absolute top-4 left-4 bg-black/50 text-white text-xs rounded-md px-2 py-1 font-mono"><span id="sim-aperture-val">f/1.8</span> | <span id="sim-shutter-val">1/60s</span> | <span id="sim-iso-val">ISO 100</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-6 text-c-text">Kontrol</h2>
+                        <div class="space-y-6">
+                            <div><label for="aperture" class="flex justify-between font-semibold"><span>Aperture</span> <span id="aperture-label">f/1.8</span></label><input id="aperture" type="range" min="1.8" max="22" step="0.1" value="1.8" class="w-full h-2 bg-white/50 rounded-lg appearance-none cursor-pointer accent-c-primary"></div>
+                            <div><label for="shutter" class="flex justify-between font-semibold"><span>Shutter Speed</span> <span id="shutter-label">1/60s</span></label><input id="shutter" type="range" min="0" max="10" step="1" value="7" class="w-full h-2 bg-white/50 rounded-lg appearance-none cursor-pointer accent-c-primary"></div>
+                            <div><label for="iso" class="flex justify-between font-semibold"><span>ISO</span> <span id="iso-label">100</span></label><input id="iso" type="range" min="100" max="6400" step="100" value="100" class="w-full h-2 bg-white/50 rounded-lg appearance-none cursor-pointer accent-c-primary"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-quiz" class="page hidden p-4 md:p-8">
+            <div class="max-w-3xl mx-auto"><div id="quiz-container" class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 md:p-12 shadow-2xl"></div></div>
+        </div>
+
+        <div id="page-profile" class="page hidden p-4 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-1 space-y-8">
+                        <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 text-center shadow-lg">
+                            <div id="profile-page-avatar" class="w-24 h-24 bg-c-primary rounded-full flex items-center justify-center text-white font-bold text-4xl mx-auto mb-4">A</div>
+                            <h1 id="profile-page-name" class="text-3xl font-bold text-c-text">Andi</h1>
+                            <p id="profile-page-email" class="text-c-text/70">andi.smk@email.com</p>
+                        </div>
+                        <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 shadow-lg">
+                            <h2 class="text-2xl font-bold text-c-text mb-4">Pengaturan Akun</h2>
+                            <button id="logout-btn" class="w-full text-left bg-c-accent/80 text-white p-4 rounded-2xl font-semibold hover:bg-c-accent transition">
+                                Keluar (Logout)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-8">
+                        <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 shadow-lg">
+                            <h2 class="text-2xl font-bold text-c-text mb-6">Statistik Belajar</h2>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                                <div class="bg-white/50 p-4 rounded-2xl"><p class="text-3xl font-bold text-c-primary" id="profile-materi-selesai">0</p><p class="text-sm text-c-text/80">Materi Selesai</p></div>
+                                <div class="bg-white/50 p-4 rounded-2xl"><p class="text-3xl font-bold text-c-primary">N/A</p><p class="text-sm text-c-text/80">Waktu Belajar</p></div>
+                                <div class="bg-white/50 p-4 rounded-2xl col-span-2 md:col-span-1"><p class="text-3xl font-bold text-c-primary">N/A</p><p class="text-sm text-c-text/80">Skor Kuis</p></div>
+                            </div>
+                        </div>
+                        <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 shadow-lg">
+                            <h2 class="text-2xl font-bold text-c-text mb-6">Lencana Pencapaian</h2>
+                            <div id="badge-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+                        </div>
+                        <div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl p-8 shadow-lg">
+                            <h2 class="text-2xl font-bold text-c-text mb-6">Aktivitas Terbaru</h2>
+                            <div id="activity-log-container" class="space-y-3 max-h-64 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const materialsData = {
+            1: {
+                desc: "Memulai perjalanan Anda. Pelajari apa itu videografi, jenis-jenis kamera, dan istilah dasar yang wajib diketahui.",
+                items: [
+                    { id: "foundations", title: "Fondasi Videografi Anda", desc: "Pahami pilar-pilar fundamental: FPS, Shutter Speed, dan Audio." },
+                    { id: "what-is", title: "Apa itu Videografi?", desc: "Membedah seni melukis dengan waktu dan gerakan." },
+                    { id: "dslr-mirrorless", title: "DSLR vs Mirrorless", desc: "Pilih kamera yang tepat untuk kebutuhanmu." },
+                ]
+            },
+            2: {
+                desc: "Kuasai fondasi teknis. Pahami cara kerja kamera Anda, dari bodi hingga pengaturan exposure yang fundamental.",
+                items: [
+                    { id: "exposure-triangle", title: "Exposure Triangle", desc: "Menguasai ISO, Aperture, & Shutter Speed." },
+                    { id: "lenses", title: "Memahami Lensa", desc: "Perbedaan Prime vs Zoom dan Focal Length." },
+                    { id: "focus", title: "Fokus Manual vs Autofokus", desc: "Kapan dan bagaimana menggunakannya secara efektif." },
+                ]
+            },
+            3: {
+                desc: "Mulai berpikir seperti sinematografer. Pelajari cara membingkai gambar yang indah dan menggerakkan kamera untuk bercerita.",
+                items: [
+                    { id: "composition", title: "Aturan Komposisi Visual", desc: "Membingkai gambar yang menarik secara visual." },
+                    { id: "camera-movement", title: "Teknik Gerakan Kamera", desc: "Pan, Tilt, Dolly, dan lainnya untuk menambah dinamisme." },
+                ]
+            },
+            4: {
+                desc: "Tingkatkan kualitas produksi Anda dengan pencahayaan, audio yang jernih, dan pemahaman tentang warna.",
+                items: [
+                    { id: "lighting", title: "Pencahayaan Tiga Titik", desc: "Dasar-dasar lighting profesional: Key, Fill, dan Backlight." },
+                    { id: "microphones", title: "Memilih Mikrofon", desc: "Perbedaan Shotgun, Lavalier, dan Condenser." },
+                ]
+            },
+            5: {
+                desc: "Dari rekaman hingga hasil akhir. Pelajari proses pasca-produksi yang efisien dan cara membangun portofolio Anda.",
+                items: [
+                    { id: "color", title: "Color Correction vs Grading", desc: "Memperbaiki warna vs memberi gaya visual." },
+                    { id: "editing", title: "Alur Kerja Editing Video", desc: "Dari Assembly Cut hingga Final Cut." },
+                ]
+            }
+        };
+
+        const materialDetailsData = {
+            'foundations': {
+                title: 'Fondasi Videografi Anda',
+                content: `<article class="prose prose-lg max-w-none"><h3>1. Frame Rate (FPS): Menciptakan Ilusi Gerakan</h3><p>Video pada dasarnya adalah serangkaian gambar diam (frame) yang ditampilkan secara berurutan dengan sangat cepat. Kecepatan frame ini diukur dalam <strong>Frames Per Second (FPS)</strong>.</p><h4>Standar Frame Rate & Penggunaannya:</h4><ul><li><strong>24 FPS:</strong> Dianggap sebagai 'standar sinematik'. Angka ini memberikan sedikit efek buram pada gerakan (motion blur) yang terasa natural dan filmis bagi mata manusia, karena paling mendekati cara kita melihat dunia.</li><li><strong>30 FPS:</strong> Umumnya digunakan untuk siaran langsung TV, berita, dan video online (seperti YouTube). Gerakannya terlihat sedikit lebih mulus dan 'realistis' daripada 24 FPS.</li><li><strong>60+ FPS:</strong> Sempurna untuk adegan aksi cepat, siaran olahraga, atau untuk menciptakan efek <strong>gerakan lambat (slow motion)</strong> yang sangat mulus saat diputar kembali di timeline 24/30 FPS.</li></ul><div class="highlight"><p><strong>Tips Praktis:</strong> Selalu tentukan FPS Anda sebelum mulai merekam dan jangan mengubahnya di tengah jalan untuk menjaga konsistensi.</p></div><h3>2. Shutter Speed: Mengontrol Motion Blur</h3><p>Shutter speed adalah durasi waktu di mana sensor kamera 'melihat' atau terekspos cahaya untuk setiap frame. Dalam videografi, fungsi utamanya adalah untuk mengontrol bagaimana gerakan terekam.</p><h4>Aturan Emas 180 Derajat:</h4><ul><li>Ini adalah pedoman profesional untuk mendapatkan motion blur yang paling natural. Aturannya sangat sederhana: <strong>Shutter speed Anda harus dua kali lipat dari frame rate Anda.</strong></li><li>Contoh: Jika Anda merekam pada <strong>24 FPS</strong>, shutter speed ideal Anda adalah <strong>1/48 detik</strong>. Karena kebanyakan kamera tidak memiliki angka ini, gunakan yang terdekat, yaitu <strong>1/50 detik</strong>.</li><li>Jika merekam slow motion pada <strong>60 FPS</strong>, shutter speed ideal adalah <strong>1/120 detik</strong>.</li><li>Melanggar aturan ini akan mengubah tampilan video Anda secara drastis. Shutter speed yang terlalu cepat (misal 1/1000s pada 24fps) akan menghasilkan gerakan yang patah-patah (stuttery), sedangkan shutter speed yang terlalu lambat (misal 1/30s pada 24fps) akan menghasilkan motion blur yang berlebihan dan terlihat seperti hantu.</li></ul><h3>3. Audio: Separuh dari Pengalaman Menonton</h3><p>Prinsip ini sangat penting: <strong>Penonton lebih mudah memaafkan kualitas gambar yang kurang sempurna daripada kualitas audio yang buruk.</strong> Audio yang jernih adalah kunci untuk menjaga penonton tetap terlibat.</p></article>`
+            },
+            'what-is': {
+                title: 'Apa Sebenarnya Videografi Itu?',
+                content: `<article class="prose prose-lg max-w-none"><h3>Lebih dari Sekadar Merekam Video</h3><p>Videografi bukanlah sekadar menekan tombol rekam. Ini adalah seni dan praktik dalam membuat sebuah cerita, menyampaikan pesan, atau mendokumentasikan peristiwa melalui media gambar bergerak. Seorang videografer adalah seorang pencerita visual.</p><h4>Tiga Tahapan Utama Produksi Video:</h4><ol><li><strong>Pra-Produksi (Perencanaan):</strong> Ini adalah fondasi. Sekitar 80% keberhasilan proyek ditentukan di sini. Tahap ini meliputi:<br><ul><li>Pengembangan Ide & Konsep</li><li>Penulisan Skenario (Naskah)</li><li>Pembuatan Storyboard (Visualisasi Adegan)</li><li>Pencarian Lokasi, Pemain, dan Kru</li><li>Penyusunan Anggaran dan Jadwal</li></ul></li><li><strong>Produksi (Perekaman):</strong> Ini adalah tahap eksekusi di mana proses syuting berlangsung. Semua perencanaan dari pra-produksi diwujudkan. Tahap ini melibatkan:<br><ul><li>Pengaturan Kamera dan Lensa</li><li>Penataan Cahaya (Lighting)</li><li>Perekaman Audio</li><li>Pengarahan Aktor atau Subjek</li></ul></li><li><strong>Pasca-Produksi (Editing):</strong> Di sinilah semua rekaman mentah disatukan menjadi sebuah karya utuh. Tahap ini meliputi:<br><ul><li>Penyuntingan Gambar (Memotong dan Menyusun Klip)</li><li>Color Correction & Color Grading (Pewarnaan)</li><li>Sound Design (Menambahkan Musik, Efek Suara, Mixing)</li><li>Penambahan Grafis dan Teks</li></ul></li></ol><div class="highlight"><p>Memahami ketiga tahap ini membantu Anda melihat gambaran besar dan menjadi videografer yang lebih terorganisir dan efektif.</p></div></article>`
+            },
+            'dslr-mirrorless': {
+                title: 'DSLR vs. Mirrorless: Mana Pilihanmu?',
+                content: `<article class="prose prose-lg max-w-none"><h3>Perbedaan Kunci: Cermin</h3><p>Perbedaan paling mendasar antara kamera DSLR (Digital Single-Lens Reflex) dan Mirrorless terletak pada namanya. DSLR menggunakan sistem cermin internal untuk memantulkan cahaya dari lensa ke viewfinder optik (lubang intip). Saat Anda menekan tombol rekam, cermin itu terangkat. Kamera <strong>Mirrorless</strong>, sesuai namanya, tidak memiliki cermin ini. Cahaya langsung mengenai sensor, dan gambar ditampilkan secara elektronik di layar atau di viewfinder elektronik (EVF).</p><h4>Perbandingan Langsung:</h4><ul><li><strong>Ukuran & Berat:</strong> Karena tidak ada mekanisme cermin, kamera <strong>Mirrorless cenderung lebih kecil, lebih ringan,</strong> dan lebih ringkas daripada DSLR.</li><li><strong>Viewfinder:</strong> DSLR menggunakan <strong>Viewfinder Optik (OVF)</strong>, yang menunjukkan pemandangan nyata tanpa jeda. Mirrorless menggunakan <strong>Viewfinder Elektronik (EVF)</strong>, yang merupakan layar kecil. Keuntungan EVF adalah Anda bisa melihat pratinjau exposure, white balance, dan warna secara real-time sebelum merekam ('what you see is what you get').</li><li><strong>Autofokus Video:</strong> Secara umum, sistem autofokus pada kamera <strong>Mirrorless modern lebih unggul untuk video</strong>. Mereka seringkali memiliki fitur pelacakan wajah dan mata yang canggih dan mulus.</li><li><strong>Daya Tahan Baterai:</strong> Karena harus terus-menerus menyalakan sensor dan layar/EVF, kamera <strong>Mirrorless cenderung memiliki daya tahan baterai yang lebih boros</strong> dibandingkan DSLR.</li></ul><div class="highlight"><p><strong>Kesimpulan:</strong> Untuk videografer pemula hingga profesional saat ini, <strong>kamera Mirrorless seringkali menjadi pilihan yang lebih baik</strong> karena ukurannya yang ringkas, pratinjau real-time, dan sistem autofokus video yang superior.</p></div></article>`
+            },
+            'exposure-triangle': {
+                title: 'Menguasai Exposure Triangle',
+                content: `<article class="prose prose-lg max-w-none"><h3>Tiga Pilar Exposure</h3><p>Exposure atau tingkat kecerahan video ditentukan oleh tiga elemen yang saling terkait: Aperture, Shutter Speed, dan ISO. Mengubah salah satunya akan mempengaruhi yang lain, sehingga Anda harus menyeimbangkannya.</p><h4>1. Aperture (Bukaan Lensa)</h4><ul><li>Diukur dalam <strong>f-stop</strong> (misal: f/1.8, f/4, f/16). Aperture mengontrol dua hal: <strong>kecerahan</strong> dan <strong>kedalaman ruang (Depth of Field)</strong>.</li><li><strong>Angka f-stop kecil (f/1.8):</strong> Bukaan lensa besar, banyak cahaya masuk, menghasilkan latar belakang yang sangat blur. Ini menciptakan pemisahan subjek yang indah dan tampilan sinematik.</li><li><strong>Angka f-stop besar (f/16):</strong> Bukaan lensa kecil, sedikit cahaya masuk, menghasilkan gambar yang tajam dari depan hingga belakang. Cocok untuk merekam pemandangan luas di mana semua detail harus fokus.</li></ul><h4>2. Shutter Speed</h4><ul><li>Untuk videografi, shutter speed terikat pada frame rate Anda melalui <strong>Aturan 180 Derajat</strong> untuk mendapatkan motion blur yang natural.</li><li>Karena itu, Anda sebaiknya tidak menggunakan shutter speed untuk mengatur kecerahan. Jika video Anda terlalu terang saat menggunakan shutter speed yang benar (misal 1/50s), Anda harus menurunkan ISO, memperkecil aperture (angka f-stop lebih besar), atau menggunakan <strong>Filter ND</strong>.</li></ul><h4>3. ISO</h4><ul><li>Tingkat sensitivitas sensor kamera terhadap cahaya. Ini adalah solusi terakhir Anda untuk mencerahkan gambar.</li><li><strong>ISO rendah (100, 200, 400):</strong> Kualitas gambar terbaik, paling bersih, dan paling sedikit noise/bintik. Selalu usahakan menggunakan ISO serendah mungkin.</li><li><strong>ISO tinggi (1600, 3200, 6400+):</strong> Sensor menjadi sangat sensitif, memungkinkan Anda merekam di kondisi gelap. Namun, konsekuensinya adalah munculnya noise digital yang dapat menurunkan kualitas gambar.</li></ul><div class="highlight"><p><strong>Keseimbangan:</strong> Bayangkan Anda berada di luar pada hari yang cerah. Anda ingin latar belakang blur (Aperture f/1.8) dan motion blur natural (Shutter 1/50s). Gambar Anda akan sangat overexposed. Solusinya? Jaga Aperture dan Shutter, turunkan ISO ke 100, lalu pasang Filter ND untuk mengurangi sisa cahaya yang berlebih.</p></div></article>`
+            },
+            'lenses': {
+                title: 'Memahami Lensa: Mata Kamera Anda',
+                content: `<article class="prose prose-lg max-w-none"><h3>Focal Length (Jarak Fokus)</h3><p>Focal length, diukur dalam milimeter (mm), menentukan seberapa 'lebar' atau 'sempit' pandangan lensa Anda. Ini secara langsung memengaruhi seberapa banyak area yang masuk ke dalam frame dan seberapa besar subjek terlihat.</p><h4>Kategori Lensa Berdasarkan Focal Length:</h4><ul><li><strong>Lensa Wide (e.g., 16-35mm):</strong> Menangkap area yang sangat luas. Cocok untuk arsitektur, interior, pemandangan alam, atau vlog di mana Anda ingin menunjukkan banyak lingkungan sekitar.</li><li><strong>Lensa Standard (e.g., 35-70mm):</strong> Menawarkan perspektif yang paling mirip dengan mata manusia. Sangat serbaguna dan cocok untuk dokumenter, event, dan general-purpose videography. Lensa 50mm adalah lensa 'standard' yang paling klasik.</li><li><strong>Lensa Telephoto (e.g., 70-200mm ke atas):</strong> Membawa subjek yang jauh menjadi dekat. Menghasilkan kompresi latar belakang yang indah, membuatnya terlihat lebih dekat dan lebih blur. Ideal untuk olahraga, satwa liar, atau potret sinematik.</li></ul><h3>Prime vs. Zoom</h3><p>Ini adalah dua jenis utama lensa yang akan Anda temui.</p><ul><li><strong>Lensa Prime:</strong> Memiliki focal length tetap (misalnya, hanya 50mm). Anda tidak bisa zoom. Keunggulannya adalah biasanya memiliki kualitas gambar yang lebih tajam, aperture yang lebih besar (lebih baik di kondisi minim cahaya dan latar lebih blur), serta lebih ringan.</li><li><strong>Lensa Zoom:</strong> Memiliki rentang focal length (misalnya, 24-70mm). Sangat serbaguna karena Anda tidak perlu berganti-ganti lensa untuk mendapatkan framing yang berbeda. Ini sangat praktis untuk situasi yang bergerak cepat seperti pernikahan atau acara.</li></ul><div class="highlight"><p><strong>Rekomendasi Pemula:</strong> Mulailah dengan lensa zoom standar (seperti 24-70mm atau lensa kit 18-55mm) untuk memahami berbagai focal length. Kemudian, tambahkan satu lensa prime (seperti 50mm f/1.8) untuk merasakan kualitas gambar superior dan kemampuan di kondisi minim cahaya.</p></div></article>`
+            },
+            'focus': {
+                title: 'Fokus Manual vs. Autofokus',
+                content: `<article class="prose prose-lg max-w-none"><h3>Mengarahkan Perhatian Penonton</h3><p>Fokus adalah salah satu alat penceritaan paling kuat. Area yang tajam (dalam fokus) adalah tempat di mana Anda ingin penonton melihat. Ada dua cara utama untuk mengontrolnya:</p><h3>1. Autofokus (AF)</h3><p>Kamera secara otomatis mendeteksi subjek dan menjaga agar tetap tajam. Sistem AF modern sangat canggih, terutama pada kamera mirrorless.</p><h4>Kapan Menggunakan Autofokus?</h4><ul><li><strong>Situasi Cepat & Tak Terduga:</strong> Seperti videografi acara, olahraga, atau dokumenter di mana subjek bergerak cepat.</li><li><strong>Vlogging atau Merekam Diri Sendiri:</strong> AF dengan pelacakan wajah/mata sangat penting agar Anda selalu tajam saat bergerak.</li><li><strong>Menggunakan Gimbal:</strong> Saat kamera bergerak, sulit untuk mengatur fokus secara manual. AF yang andal adalah penyelamat.</li></ul><h4>Mode AF Populer:</h4><ul><li><strong>Continuous AF (AF-C):</strong> Kamera terus-menerus menyesuaikan fokus pada subjek yang bergerak. Ini adalah mode yang paling umum digunakan untuk video.</li><li><strong>Face/Eye Detection AF:</strong> Kamera secara spesifik mencari dan mengunci fokus pada mata atau wajah seseorang, yang sangat akurat untuk wawancara dan potret.</li></ul><h3>2. Fokus Manual (MF)</h3><p>Anda memutar cincin fokus pada lensa secara manual untuk menentukan area mana yang akan tajam. Ini memberi Anda kontrol artistik penuh.</p><h4>Kapan Menggunakan Fokus Manual?</h4><ul><li><strong>Adegan Terkontrol:</strong> Saat subjek dan kamera tidak banyak bergerak, seperti dalam adegan film naratif atau wawancara yang statis.</li><li><strong>Cinematic Focus Pull (Rack Focus):</strong> Saat Anda ingin secara sengaja memindahkan fokus dari satu subjek ke subjek lain dalam satu bidikan untuk mengarahkan perhatian penonton. Ini sangat sulit dilakukan dengan mulus menggunakan AF.</li><li><strong>Kondisi Minim Cahaya:</strong> Terkadang, sistem AF kesulitan 'mengunci' di lingkungan yang sangat gelap. MF memastikan Anda mendapatkan fokus yang akurat.</li></ul><div class="highlight"><p><strong>Tips Profesional:</strong> Gunakan fitur <strong>Focus Peaking</strong> di kamera Anda. Fitur ini akan menyorot area yang sedang dalam fokus dengan warna cerah (misalnya, merah atau kuning) di layar Anda, membuat fokus manual menjadi jauh lebih mudah dan akurat.</p></div></article>`
+            },
+            'composition': {
+                title: 'Aturan Komposisi Visual',
+                content: `<article class="prose prose-lg max-w-none"><h3>Mengarahkan Mata Penonton</h3><p>Komposisi adalah cara Anda menata elemen-elemen visual di dalam frame. Tujuannya adalah untuk menciptakan gambar yang seimbang, menarik, dan yang terpenting, untuk mengarahkan perhatian penonton ke subjek atau bagian cerita yang paling penting.</p><h4>Aturan Paling Fundamental: Rule of Thirds</h4><ul><li>Bayangkan frame Anda dibagi menjadi sembilan kotak yang sama oleh dua garis horizontal dan dua garis vertikal.</li><li>Aturan ini menyarankan Anda untuk menempatkan elemen penting (seperti subjek atau cakrawala) di <strong>sepanjang garis</strong> atau di <strong>titik persimpangan</strong> garis-garis tersebut.</li><li>Ini menciptakan ketegangan visual yang lebih menarik daripada menempatkan subjek tepat di tengah.</li></ul><h4>Teknik Komposisi Lainnya:</h4><ul><li><strong>Leading Lines (Garis Penuntun):</strong> Gunakan garis alami atau buatan di dalam adegan (seperti jalan, pagar, atau sungai) untuk menuntun mata penonton menuju subjek utama Anda.</li><li><strong>Framing (Pembingkaian):</strong> Gunakan elemen di latar depan (seperti jendela, pintu, atau cabang pohon) untuk menciptakan bingkai alami di sekitar subjek Anda. Ini menambah kedalaman dan konteks pada gambar.</li><li><strong>Headroom & Lead Room:</strong> Saat membingkai seseorang, berikan sedikit ruang di atas kepala mereka (headroom). Jika subjek melihat atau bergerak ke satu arah, berikan lebih banyak ruang di depan mereka (lead room atau nose room) untuk memberi kesan ruang gerak.</li></ul><div class="highlight"><p><strong>Ingat:</strong> Aturan ini adalah panduan, bukan hukum. Pelajari mereka agar Anda tahu kapan dan mengapa harus melanggarnya untuk tujuan artistik.</p></div></article>`
+            },
+            'camera-movement': {
+                title: 'Teknik Gerakan Kamera',
+                content: `<article class="prose prose-lg max-w-none"><h3>Gerakan yang Bercerita</h3><p>Gerakan kamera yang disengaja dapat menambah energi, emosi, dan skala sinematik pada video Anda. Setiap gerakan harus memiliki tujuan, entah itu untuk mengikuti aksi, mengungkapkan informasi, atau menciptakan perasaan tertentu.</p><h4>Gerakan Berbasis Tripod:</h4><ul><li><strong>Pan:</strong> Menggerakkan kamera secara horizontal (kiri ke kanan atau sebaliknya) pada sumbu tetap. Berguna untuk mengikuti subjek yang bergerak atau untuk mengungkapkan pemandangan panorama.</li><li><strong>Tilt:</strong> Menggerakkan kamera secara vertikal (atas ke bawah atau sebaliknya). Berguna untuk mengungkapkan ketinggian suatu objek (seperti gedung tinggi) atau untuk mengikuti subjek yang naik atau turun.</li></ul><h4>Gerakan Dinamis:</h4><ul><li><strong>Dolly:</strong> Menggerakkan seluruh kamera maju (dolly in) atau mundur (dolly out) dari subjek. Berbeda dengan zoom, dolly secara fisik mengubah perspektif dan jarak, menciptakan efek yang jauh lebih mendalam dan imersif.</li><li><strong>Truck (or Track):</strong> Menggerakkan seluruh kamera ke kiri atau ke kanan, sejajar dengan subjek. Berguna untuk mengikuti subjek yang berjalan.</li></ul><h4>Gerakan Bebas:</h4><ul><li><strong>Handheld (Genggam):</strong> Merekam tanpa stabilisasi, menghasilkan guncangan yang terasa nyata dan mendesak. Sering digunakan dalam film dokumenter atau adegan aksi untuk menciptakan rasa realisme dan kekacauan.</li><li><strong>Gimbal/Steadicam:</strong> Alat stabilisasi yang memungkinkan gerakan kamera yang sangat mulus dan mengalir, seolah-olah kamera melayang. Memberikan nuansa yang sangat profesional dan sinematik.</li></ul><div class="highlight"><p><strong>Kunci Utama:</strong> Gerakan harus <strong>termotivasi</strong>. Tanyakan pada diri sendiri, "Mengapa kamera ini bergerak?" Apakah untuk mengikuti karakter? Untuk mengungkapkan sesuatu yang baru? Jika tidak ada alasan, mungkin bidikan statis adalah pilihan terbaik.</p></div></article>`
+            },
+            'lighting': {
+                title: 'Pencahayaan Tiga Titik (Three-Point Lighting)',
+                content: `<article class="prose prose-lg max-w-none"><h3>Memahat Subjek dengan Cahaya</h3><p>Three-Point Lighting adalah teknik pencahayaan klasik yang digunakan dalam film, fotografi, dan teater. Tujuannya adalah untuk membentuk subjek, memberinya dimensi, dan memisahkannya dari latar belakang, sehingga tidak terlihat datar.</p><h4>Tiga Sumber Cahaya Utama:</h4><ol><li><strong>Key Light (Cahaya Kunci):</strong><ul><li>Ini adalah sumber cahaya <strong>utama dan paling terang</strong>.</li><li>Biasanya ditempatkan pada sudut 45 derajat dari subjek dan kamera.</li><li>Fungsinya adalah untuk memberikan pencahayaan utama pada subjek, menciptakan bentuk, dan menghasilkan bayangan yang mendefinisikan kontur wajah atau objek.</li></ul></li><li><strong>Fill Light (Cahaya Pengisi):</strong><ul><li>Ini adalah sumber cahaya <strong>sekunder yang lebih redup</strong>.</li><li>Ditempatkan di sisi berlawanan dari Key Light.</li><li>Fungsinya adalah untuk <strong>mengisi atau melembutkan bayangan</strong> yang diciptakan oleh Key Light. Tingkat kecerahan Fill Light menentukan kontras pada subjek. Fill light yang terang menghasilkan kontras rendah (flat), sedangkan fill light yang redup menghasilkan kontras tinggi (dramatis).</li></ul></li><li><strong>Back Light (Cahaya Latar / Rim Light):</strong><ul><li>Ditempatkan di belakang subjek, mengarah ke punggung atau kepala subjek.</li><li>Fungsinya adalah untuk <strong>memisahkan subjek dari latar belakang</strong> dengan menciptakan garis cahaya tipis (rim) di sekitar tepi subjek.</li><li>Ini mencegah subjek "menyatu" dengan background dan memberikan kesan kedalaman yang kuat.</li></ul></li></ol><div class="highlight"><p><strong>Tips Sederhana:</strong> Anda tidak selalu butuh tiga lampu mahal. Anda bisa menggunakan jendela besar sebagai <strong>Key Light</strong>, sebuah papan styrofoam putih atau reflektor sebagai <strong>Fill Light</strong> (untuk memantulkan cahaya dari jendela), dan sebuah lampu meja kecil sebagai <strong>Back Light</strong>.</p></div></article>`
+            },
+            'microphones': {
+                title: 'Memilih Mikrofon yang Tepat',
+                content: `<article class="prose prose-lg max-w-none"><h3>Audio adalah Segalanya</h3><p>Memilih mikrofon yang tepat untuk situasi tertentu adalah salah satu keputusan terpenting yang akan Anda buat. Setiap jenis mikrofon memiliki karakteristik dan kegunaan yang berbeda.</p><h4>Tipe Mikrofon Paling Umum untuk Video:</h4><ul><li><strong>Shotgun Microphone:</strong><ul><li><strong>Karakteristik:</strong> Sangat terarah (directional). Ia menangkap suara dengan baik dari arah yang dituju dan menolak suara dari samping dan belakang.</li><li><strong>Kapan Digunakan:</strong> Ideal untuk dipasang di atas kamera (on-camera) atau pada boom pole (dipegang di atas subjek, di luar frame). Berguna untuk menangkap dialog atau suara spesifik tanpa menangkap terlalu banyak kebisingan sekitar.</li></ul></li><li><strong>Lavalier Microphone (Lapel / Clip-on):</strong><ul><li><strong>Karakteristik:</strong> Kecil dan dapat dijepitkan ke pakaian. Biasanya bersifat omnidirectional (menangkap suara dari segala arah), tetapi karena sangat dekat dengan mulut, ia menangkap suara pembicara dengan sangat jelas.</li><li><strong>Kapan Digunakan:</strong> Pilihan terbaik untuk wawancara, presentasi, atau situasi di mana Anda membutuhkan audio dialog yang konsisten dan jernih, bahkan saat subjek bergerak.</li></ul></li><li><strong>Condenser Microphone (Studio Mic):</strong><ul><li><strong>Karakteristik:</strong> Sangat sensitif dan menangkap detail suara dengan sangat baik. Biasanya memerlukan daya eksternal (phantom power).</li><li><strong>Kapan Digunakan:</strong> Terbaik untuk lingkungan studio yang terkontrol. Ideal untuk rekaman sulih suara (voice-over), podcast, atau rekaman instrumen musik. Kurang cocok untuk penggunaan di lapangan karena sensitivitasnya yang tinggi terhadap kebisingan.</li></ul></li></ul><div class="highlight"><p><strong>Aturan Emas Audio:</strong> Sedekat mungkin mikrofon dengan sumber suara. Jarak adalah musuh utama audio yang bagus. Mikrofon lavalier yang murah seringkali menghasilkan suara yang lebih baik daripada mikrofon shotgun yang mahal jika shotgun tersebut terlalu jauh dari subjek.</p></div></article>`
+            },
+            'color': {
+                title: 'Color Correction vs. Color Grading',
+                content: `<article class="prose prose-lg max-w-none"><h3>Dua Langkah Proses Pewarnaan</h3><p>Meskipun sering digunakan secara bergantian, Color Correction dan Color Grading adalah dua proses yang berbeda namun saling melengkapi dalam pasca-produksi. Proses yang benar adalah melakukan Correction terlebih dahulu, baru kemudian Grading.</p><h4>1. Color Correction (Tahap Teknis)</h4><ul><li><strong>Tujuan:</strong> Memperbaiki masalah dan membuat rekaman terlihat <strong>normal dan konsisten</strong>, seperti yang dilihat oleh mata manusia.</li><li>Ini adalah langkah pertama dan paling fundamental. Tujuannya adalah untuk menciptakan 'kanvas kosong' yang bersih dan akurat.</li><li><strong>Tugas Utama:</strong><ul><li><strong>Memperbaiki White Balance:</strong> Memastikan warna putih terlihat benar-benar putih, bukan kekuningan atau kebiruan.</li><li><strong>Menyesuaikan Exposure:</strong> Mencerahkan klip yang terlalu gelap (underexposed) atau menggelapkan klip yang terlalu terang (overexposed).</li><li><strong>Menyeimbangkan Kontras:</strong> Mengatur perbedaan antara area paling gelap dan paling terang.</li><li><strong>Mencocokkan Klip:</strong> Memastikan semua klip dari kamera yang berbeda atau kondisi pencahayaan yang berbeda terlihat serasi satu sama lain.</li></ul></li></ul><h4>2. Color Grading (Tahap Kreatif)</h4><ul><li><strong>Tujuan:</strong> Menerapkan gaya visual atau <strong>'look' artistik</strong> untuk membangkitkan emosi atau suasana tertentu yang mendukung cerita.</li><li>Ini dilakukan setelah semua klip dikoreksi dan seimbang.</li><li><strong>Contoh Populer:</strong><ul><li><strong>Teal & Orange:</strong> Memberikan warna kulit yang hangat (oranye) dan bayangan yang dingin (biru kehijauan). Sangat umum di film-film blockbuster Hollywood.</li><li><strong>Bleach Bypass:</strong> Menciptakan tampilan dengan kontras tinggi dan saturasi rendah, sering digunakan dalam film perang untuk memberikan nuansa kasar dan suram.</li><li><strong>Warm & Nostalgic:</strong> Menambahkan rona kuning atau oranye untuk menciptakan perasaan hangat, nostalgia, atau kenangan masa lalu.</li></ul></li></ul><div class="highlight"><p><strong>Singkatnya:</strong> Color Correction adalah <strong>ilmu</strong>, bertujuan untuk akurasi. Color Grading adalah <strong>seni</strong>, bertujuan untuk emosi.</p></div></article>`
+            },
+            'editing': {
+                title: 'Alur Kerja Editing Video Profesional',
+                content: `<article class="prose prose-lg max-w-none"><h3>Menyusun Cerita dari Potongan Gambar</h3><p>Editing adalah tempat di mana rekaman mentah diubah menjadi sebuah cerita yang koheren dan berdampak. Memiliki alur kerja yang terstruktur akan menghemat banyak waktu dan membuat prosesnya lebih efisien.</p><h4>Langkah-langkah Alur Kerja Editing:</h4><ol><li><strong>Organisasi & Ingest:</strong><ul><li>Ini adalah langkah pertama dan paling penting. Buat folder (biasa disebut 'bins') di dalam software editing Anda.</li><li>Pisahkan semua aset Anda: satu folder untuk rekaman video (A-Roll: wawancara utama, B-Roll: gambar pendukung), satu untuk audio, satu untuk musik, dan satu untuk grafis.</li><li>Impor semua file ke dalam proyek Anda dan letakkan di folder yang sesuai.</li></ul></li><li><strong>Assembly Cut (Potongan Kasar):</strong><ul><li>Tonton semua rekaman Anda dan pilih bagian-bagian terbaik.</li><li>Letakkan semua klip pilihan tersebut di timeline secara berurutan sesuai dengan naskah atau alur cerita yang Anda inginkan.</li><li>Jangan khawatir tentang timing yang sempurna, transisi, atau audio pada tahap ini. Tujuannya hanya untuk membangun kerangka dasar cerita.</li></ul></li><li><strong>Rough Cut & Fine Cut (Penyempurnaan):</strong><ul><li><strong>Rough Cut:</strong> Mulailah memotong dan memperpendek klip di assembly cut. Perbaiki alur dan kecepatan cerita. Tambahkan musik sementara untuk mendapatkan nuansa yang tepat.</li><li><strong>Fine Cut:</strong> Di sinilah Anda menyempurnakan setiap potongan. Pastikan setiap transisi mulus, timing komedi atau drama pas, dan setiap klip berfungsi secara maksimal. Ini adalah tahap yang paling memakan waktu.</li></ul></li><li><strong>Final Touches (Sentuhan Akhir):</strong><ul><li>Setelah potongan gambar terkunci, sekarang saatnya mempercantik video Anda.</li><li><strong>Sound Design & Mixing:</strong> Bersihkan audio dialog, tambahkan efek suara, atur volume musik, dan pastikan semuanya terdengar seimbang.</li><li><strong>Color Correction & Grading:</strong> Terapkan proses pewarnaan seperti yang dibahas di materi sebelumnya.</li><li><strong>Titles & Graphics:</strong> Tambahkan teks, judul, atau grafis bergerak apa pun yang diperlukan.</li><li><strong>Export:</strong> Ekspor video Anda dalam format yang sesuai untuk platform tujuan (misalnya, YouTube, Instagram, dll.).</li></ul></li></ol><div class="highlight"><p><strong>Tips Kunci:</strong> Jangan pernah melewatkan langkah organisasi. Proyek yang terorganisir dengan baik dari awal akan menyelamatkan Anda dari sakit kepala di kemudian hari.</p></div></article>`
+            }
+        };
+
+        const quizData = [
+            { type: 'mcq', question: "Manakah yang BUKAN bagian dari Segitiga Exposure?", options: ["Aperture", "Shutter Speed", "Focal Length", "ISO"], answer: "Focal Length"},
+            { type: 'mcq', question: "Alat yang berfungsi seperti 'kacamata hitam' untuk lensa disebut...", options: ["Polarizer (CPL)", "UV Filter", "ND Filter", "Mist Filter"], answer: "ND Filter"},
+            { type: 'mcq', question: "Dalam 'Three-Point Lighting', cahaya utama yang paling terang disebut...", options: ["Fill Light", "Back Light", "Key Light", "Hair Light"], answer: "Key Light"},
+            { type: 'mcq', question: "Lensa dengan focal length tetap (tidak bisa di-zoom) disebut...", options: ["Lensa Zoom", "Lensa Telephoto", "Lensa Wide", "Lensa Prime"], answer: "Lensa Prime"},
+            { type: 'mcq', question: "Alat untuk mendapatkan gerakan kamera yang mulus dan stabil adalah...", options: ["Tripod", "Monopod", "Gimbal", "Shoulder Rig"], answer: "Gimbal"},
+            { type: 'mcq', question: "Tahap membuat sketsa visual adegan per adegan disebut...", options: ["Scripting", "Casting", "Storyboard", "Budgeting"], answer: "Storyboard" },
+            { type: 'mcq', question: "Pengaturan kamera untuk akurasi warna di berbagai kondisi cahaya adalah...", options: ["ISO", "White Balance", "Picture Profile", "Frame Rate"], answer: "White Balance" },
+            { type: 'mcq', question: "Gaya pencahayaan dengan banyak bayangan untuk suasana dramatis disebut...", options: ["High-Key", "Soft Light", "Flat Light", "Low-Key"], answer: "Low-Key" },
+            { type: 'mcq', question: "Proses KREATIF untuk memberikan 'look' pada video disebut...", options: ["Color Correction", "Color Grading", "White Balance", "LUT Application"], answer: "Color Grading" },
+            { type: 'mcq', question: "Mikrofon kecil yang dijepitkan di baju untuk dialog disebut...", options: ["Shotgun Mic", "Condenser Mic", "Boom Mic", "Lavalier Mic"], answer: "Lavalier Mic" },
+            { type: 'mcq', question: "Frame rate standar untuk tampilan 'sinematik' adalah...", options: ["60 fps", "120 fps", "24 fps", "30 fps"], answer: "24 fps" },
+            { type: 'mcq', question: "Fungsi utama dari 'Fill Light' adalah...", options: ["Menjadi cahaya utama", "Memisahkan subjek dari background", "Mengisi bayangan Key Light", "Memberi warna pada subjek"], answer: "Mengisi bayangan Key Light" },
+            { type: 'mcq', question: "Meningkatkan nilai ISO akan membuat sensor kamera...", options: ["Lebih sensitif terhadap cahaya", "Kurang sensitif terhadap cahaya", "Lebih hangat (warm)", "Lebih dingin (cool)"], answer: "Lebih sensitif terhadap cahaya" },
+            { type: 'mcq', question: "Gerakan kamera secara horizontal disebut...", options: ["Tilt", "Dolly", "Crane", "Pan"], answer: "Pan" },
+            { type: 'mcq', question: "Alat bantu di software editing untuk menganalisis kecerahan gambar adalah...", options: ["Vectorscope", "Timeline", "Waveform", "Histogram"], answer: "Waveform" },
+            { type: 'essay', question: "Jelaskan secara singkat apa itu 'Rule of Thirds' dalam komposisi video.", answer: "Rule of Thirds adalah pedoman komposisi di mana layar dibagi menjadi sembilan bagian sama oleh dua garis horizontal dan dua garis vertikal. Subjek utama ditempatkan di sepanjang garis atau di titik persimpangannya untuk menciptakan visual yang lebih menarik dan seimbang." },
+            { type: 'essay', question: "Mengapa audio dianggap sangat penting dalam produksi video?", answer: "Audio yang buruk dapat membuat penonton langsung berhenti menonton karena sangat mengganggu. Penonton cenderung lebih toleran terhadap visual yang kurang sempurna daripada audio yang tidak jelas atau berisik." },
+            { type: 'essay', question: "Apa perbedaan mendasar antara Color Correction dan Color Grading?", answer: "Color Correction adalah proses teknis untuk memperbaiki masalah warna agar terlihat natural. Color Grading adalah proses kreatif untuk memberikan gaya visual atau 'look' tertentu yang mendukung mood cerita." },
+            { type: 'essay', question: "Anda merekam video pada 60fps. Efek apa yang akan Anda dapatkan jika Anda menempatkannya pada timeline 24fps?", answer: "Anda akan mendapatkan efek gerak lambat (slow motion) yang mulus. Video akan diputar 2.5 kali lebih lambat dari kecepatan aslinya (60 dibagi 24)." },
+            { type: 'essay', question: "Untuk wawancara, mikrofon apa yang paling ideal dan mengapa?", answer: "Mikrofon Lavalier (clip-on) adalah yang paling ideal karena dapat dipasang sangat dekat dengan sumber suara, menghasilkan audio vokal yang jernih dan meminimalkan suara bising dari lingkungan." }
+        ];
+        
+        const badgesData = [
+            { id: 'level1-complete', name: 'Dasar-Dasar Dikuasai', icon: 'uil-check-circle', criteria: (completed) => materialsData[1].items.every(item => completed.includes(item.id)) },
+            { id: 'level2-complete', name: 'Ahli Teknis', icon: 'uil-wrench', criteria: (completed) => materialsData[2].items.every(item => completed.includes(item.id)) },
+            { id: 'first-step', name: 'Langkah Pertama', icon: 'uil-play-circle', criteria: (completed) => completed.length >= 1 },
+            { id: 'five-done', name: 'Pembelajar Giat', icon: 'uil-star', criteria: (completed) => completed.length >= 5 },
+            { id: 'all-complete', name: 'Master Cammory', icon: 'uil-trophy', criteria: (completed, total) => completed.length === total && total > 0},
+        ];
+
+        const dom = { 
+            navbar: document.getElementById('navbar'),
+            pages: document.querySelectorAll('.page'),
+            navLinks: document.querySelectorAll('.nav-link'),
+            navBtn: document.querySelectorAll('.nav-btn'),
+            mobileMenuButton: document.getElementById('mobile-menu-button'),
+            mobileMenu: document.getElementById('mobile-menu'),
+            welcomeMessage: document.getElementById('welcome-message'),
+            profileAvatar: document.getElementById('profile-avatar'),
+            profilePageAvatar: document.getElementById('profile-page-avatar'),
+            profilePageName: document.getElementById('profile-page-name'),
+            profilePageEmail: document.getElementById('profile-page-email'),
+            loginForm: document.getElementById('login-form'),
+            registerForm: document.getElementById('register-form'),
+            logoutButton: document.getElementById('logout-btn'),
+            materialTabs: document.querySelectorAll('.material-tab'),
+            materialContentContainer: document.getElementById('material-content-container'),
+            materialDetailContent: document.getElementById('material-detail-content'),
+            progressBar: document.getElementById('progress-bar'),
+            progressText: document.getElementById('progress-percentage-text'),
+            quizContainer: document.getElementById('quiz-container'),
+            profileMateriSelesai: document.getElementById('profile-materi-selesai'),
+            badgeContainer: document.getElementById('badge-container'),
+            activityLogContainer: document.getElementById('activity-log-container'),
+            apertureSlider: document.getElementById('aperture'),
+            shutterSlider: document.getElementById('shutter'),
+            isoSlider: document.getElementById('iso'),
+            simulatorImage: document.getElementById('simulator-image'),
+        };
+
+        let userState = { isLoggedIn: false, name: '', email: '', progress: [] };
+        let totalMaterials = 0;
+        let quizState = {};
+
+        function saveUserSession() {
+            localStorage.setItem('cammorySession', JSON.stringify(userState));
+        }
+
+        function loadUserSession() {
+            const session = localStorage.getItem('cammorySession');
+            if (session) {
+                userState = JSON.parse(session);
+            }
+        }
+
+        function handleLogin(name, email) {
+            userState.isLoggedIn = true;
+            userState.name = name;
+            userState.email = email;
+            
+            const oldProgress = localStorage.getItem(`progress_${email}`);
+            userState.progress = oldProgress ? JSON.parse(oldProgress) : [];
+
+            saveUserSession();
+            updateUIForLoginState();
+            showPage('home');
+        }
+
+        function handleLogout() {
+            if (userState.email) {
+                localStorage.setItem(`progress_${userState.email}`, JSON.stringify(userState.progress));
+            }
+            
+            userState = { isLoggedIn: false, name: '', email: '', progress: [] };
+            localStorage.removeItem('cammorySession');
+            
+            updateUIForLoginState();
+            showPage('login');
+        }
+        
+        function updateUIForLoginState() {
+            if (userState.isLoggedIn) {
+                dom.navbar.classList.remove('hidden');
+                dom.welcomeMessage.textContent = `Selamat Datang, ${userState.name}!`;
+                const initial = userState.name.charAt(0).toUpperCase();
+                dom.profileAvatar.textContent = initial;
+                dom.profilePageAvatar.textContent = initial;
+                dom.profilePageName.textContent = userState.name;
+                dom.profilePageEmail.textContent = userState.email;
+                updateProgressUI();
+            } else {
+                dom.navbar.classList.add('hidden');
+            }
+        }
+        
+        function showPage(pageId) {
+            if (!userState.isLoggedIn && pageId !== 'register' && pageId !== 'login') {
+                pageId = 'login';
+            }
+            
+            document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+            const activePage = document.getElementById(`page-${pageId}`);
+            if (activePage) activePage.classList.remove('hidden');
+            
+            if (userState.isLoggedIn) {
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === pageId);
+                });
+            }
+
+            if (pageId === 'quiz') startQuiz();
+            if (pageId === 'profile') renderProfilePage();
+        }
+
+        function saveProgress() {
+            saveUserSession();
+            if (userState.email) {
+                localStorage.setItem(`progress_${userState.email}`, JSON.stringify(userState.progress));
+            }
+        }
+
+        function updateProgressUI() {
+            if (totalMaterials === 0) return;
+            const percentage = Math.round((userState.progress.length / totalMaterials) * 100);
+            if (dom.progressBar) dom.progressBar.style.width = `${percentage}%`;
+            if (dom.progressText) dom.progressText.textContent = `${percentage}%`;
+        }
+        
+        function renderMaterialContent(level = 1) { 
+            const levelData = materialsData[level]; 
+            if (!levelData) { 
+                dom.materialContentContainer.innerHTML = `<div class="text-center text-c-text/80"><p>Konten untuk level ini belum tersedia.</p></div>`; 
+                return; 
+            }; 
+            const materialCardsHTML = levelData.items.map(item => 
+                `<div class="bg-c-secondary/70 backdrop-blur-sm rounded-4xl shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300">
+                    <img src="https://images.unsplash.com/photo-1512756290469-ec264b7fbf87?auto=format&fit=crop&w=800&q=60" class="h-48 w-full object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">${item.title}</h3>
+                        <p class="text-c-text/80 text-sm mb-4">${item.desc}</p>
+                        <button class="nav-btn w-full text-center block bg-c-primary text-white py-2 rounded-full font-semibold hover:bg-c-accent transition-colors" data-page="material-detail" data-material-id="${item.id}">Pelajari Sekarang</button>
+                    </div>
+                </div>`
+            ).join(''); 
+            dom.materialContentContainer.innerHTML = 
+                `<div class="text-center mb-8">
+                    <p class="max-w-2xl mx-auto text-c-text/80">${levelData.desc}</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">${materialCardsHTML}</div>`; 
+        }
+
+        function renderProfilePage() {
+            if (!dom.profileMateriSelesai) return;
+            dom.profileMateriSelesai.textContent = userState.progress.length;
+            
+            dom.badgeContainer.innerHTML = badgesData.map(badge => {
+                const isUnlocked = badge.criteria(userState.progress, totalMaterials);
+                return `<div class="text-center ${isUnlocked ? '' : 'badge-locked'}" title="${badge.name}"><div class="bg-gradient-to-br from-c-primary/80 to-c-accent/80 text-white rounded-3xl w-20 h-20 flex items-center justify-center mx-auto transition-all duration-300 ${isUnlocked ? 'transform hover:scale-110' : ''}"><i class="${badge.icon} text-4xl"></i></div><p class="text-xs font-semibold mt-2 text-c-text/90">${badge.name}</p></div>`;
+            }).join('');
+
+            if (userState.progress.length === 0) {
+                dom.activityLogContainer.innerHTML = `<p class="text-c-text/70 text-center py-4">Belum ada aktivitas.</p>`;
+            } else {
+                dom.activityLogContainer.innerHTML = [...userState.progress].reverse().slice(0, 5).map(materialId => {
+                    const material = materialDetailsData[materialId];
+                    return `<div class="bg-white/50 p-3 rounded-xl flex items-center"><div class="bg-green-500/80 w-8 h-8 rounded-full flex items-center justify-center mr-3 flex-shrink-0"><i class="uil uil-check-circle text-white"></i></div><p class="text-sm text-c-text/90">Menyelesaikan: <span class="font-semibold">${material ? material.title : 'Materi Dihapus'}</span></p></div>`;
+                }).join('');
+            }
+        }
+        
+        function renderMaterialDetail(materialId) {
+             const detailData = materialDetailsData[materialId] || { title: 'Materi Tidak Ditemukan', content: '<p>Konten untuk materi ini belum tersedia.</p>' };
+             const isCompleted = userState.progress.includes(materialId);
+             const completeButtonHTML = `<button id="complete-material-btn" data-material-id="${materialId}" class="bg-c-primary text-white px-8 py-3 rounded-full font-bold hover:bg-opacity-90 transition-colors ${isCompleted ? 'opacity-50 cursor-not-allowed' : ''}" ${isCompleted ? 'disabled' : ''}>${isCompleted ? '✓ Telah Selesai' : 'Tandai Selesai'}</button>`;
+             dom.materialDetailContent.innerHTML = `<h1 class="text-4xl font-bold text-c-primary mb-2">${detailData.title}</h1><div class="mt-6">${detailData.content}</div><div class="mt-10 flex flex-wrap justify-center items-center gap-4">${completeButtonHTML}<button class="nav-btn bg-c-accent text-white px-8 py-3 rounded-full font-bold hover:bg-opacity-90 transition-colors" data-page="quiz">Uji Pemahamanmu</button></div>`;
+        }
+        
+        const shutterSpeeds = ["1/8000s", "1/4000s", "1/2000s", "1/1000s", "1/500s", "1/250s", "1/125s", "1/60s", "1/30s", "1/15s", "1s"];
+        const shutterValues = [8000, 4000, 2000, 1000, 500, 250, 125, 60, 30, 15, 1];
+        function updateSimulator() { 
+            if (!dom.apertureSlider) return; 
+            const aperture = parseFloat(dom.apertureSlider.value); 
+            const shutterIndex = parseInt(dom.shutterSlider.value); 
+            const shutterSpeedVal = 1 / shutterValues[shutterIndex]; 
+            const iso = parseInt(dom.isoSlider.value); 
+            document.getElementById('aperture-label').textContent = `f/${aperture.toFixed(1)}`; 
+            document.getElementById('shutter-label').textContent = shutterSpeeds[shutterIndex]; 
+            document.getElementById('iso-label').textContent = iso; 
+            document.getElementById('sim-aperture-val').textContent = `f/${aperture.toFixed(1)}`; 
+            document.getElementById('sim-shutter-val').textContent = shutterSpeeds[shutterIndex]; 
+            document.getElementById('sim-iso-val').textContent = `ISO ${iso}`; 
+            const exposureValue = Math.log2((iso * shutterSpeedVal) / (aperture * aperture)); 
+            const brightness = Math.pow(2, exposureValue * 0.4); 
+            const blur = Math.max(0, (16 / aperture) - 1.5); 
+            dom.simulatorImage.style.filter = `brightness(${brightness}) blur(${blur}px)`; 
+        }
+        
+        function startQuiz() { 
+            quizState = { currentQuestionIndex: 0, score: 0, userAnswers: [], answerSelected: false }; 
+            dom.quizContainer.innerHTML = `<div id="quiz-start-screen" class="text-center"><h1 class="text-3xl md:text-4xl font-bold text-c-primary mb-4">Uji Pengetahuanmu</h1><p class="text-c-text/80 mb-8">Siap melihat apa yang telah kamu pelajari? Mari kita mulai!</p><button id="start-quiz-btn" class="w-full bg-c-primary text-white font-bold py-4 px-6 rounded-full hover:bg-c-accent transition-transform transform hover:scale-105 shadow-lg text-xl">Mulai Kuis</button></div>`; 
+        }
+
+        function showQuestion() {
+            quizState.answerSelected = false;
+            const question = quizData[quizState.currentQuestionIndex];
+            let answerHtml = '';
+            if (question.type === 'mcq') {
+                const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+                answerHtml = `<div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">${shuffledOptions.map(option => `<button class="quiz-option p-4 border-2 border-white/50 rounded-2xl font-semibold text-left transition-all duration-200">${option}</button>`).join('')}</div>`;
+            } else {
+                answerHtml = `<textarea id="essay-answer" class="w-full h-40 p-4 bg-white/70 border-2 border-transparent focus:border-c-primary focus:ring-0 rounded-2xl transition" placeholder="Ketik jawabanmu di sini..."></textarea>`;
+            }
+            dom.quizContainer.innerHTML = `<div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold text-c-text">Pertanyaan ${quizState.currentQuestionIndex + 1}/${quizData.length}</h2><div class="font-bold text-c-primary text-lg">Skor: <span id="quiz-score">${quizState.score}</span></div></div><div class="w-full bg-white/50 rounded-full h-2.5 mb-6"><div id="quiz-progress-bar" class="bg-c-accent h-2.5 rounded-full transition-all duration-500" style="width: ${((quizState.currentQuestionIndex) / quizData.length) * 100}%"></div></div><p id="question-text" class="text-xl md:text-2xl font-semibold mb-8 min-h-[3rem]">${question.question}</p>${answerHtml}<button id="next-question-btn" class="w-full mt-8 bg-c-primary text-white font-bold py-3 px-6 rounded-full hover:bg-c-accent transition-transform transform hover:scale-105 shadow-lg ${question.type === 'essay' ? '' : 'hidden'}">Lanjut</button>`;
+        }
+        
+        function handleAnswer(e) {
+            if (quizState.answerSelected) return;
+            const question = quizData[quizState.currentQuestionIndex];
+            if (question.type === 'mcq') {
+                quizState.answerSelected = true;
+                const selectedOption = e.target.textContent;
+                quizState.userAnswers[quizState.currentQuestionIndex] = { question: question.question, answer: selectedOption };
+                if (selectedOption === question.answer) quizState.score++;
+                document.querySelectorAll('.quiz-option').forEach(opt => {
+                    opt.disabled = true;
+                    if (opt.textContent === question.answer) opt.classList.add('correct');
+                    else if (opt.textContent === selectedOption) opt.classList.add('incorrect');
+                });
+                document.getElementById('quiz-score').textContent = quizState.score;
+                document.getElementById('next-question-btn').classList.remove('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            const question = quizData[quizState.currentQuestionIndex];
+            if (question.type === 'essay') {
+                 const essayAnswer = document.getElementById('essay-answer').value;
+                 quizState.userAnswers[quizState.currentQuestionIndex] = { question: question.question, answer: essayAnswer || "Tidak dijawab", ideal: question.answer };
+            }
+            quizState.currentQuestionIndex++;
+            if (quizState.currentQuestionIndex < quizData.length) showQuestion();
+            else showEndScreen();
+        }
+        
+        function showEndScreen() {
+             const mcqCount = quizData.filter(q => q.type === 'mcq').length;
+             const percentage = mcqCount > 0 ? (quizState.score / mcqCount) * 100 : 0;
+             let message = "";
+             if (percentage === 100) message = "Skor sempurna! Kamu adalah master Cammory!";
+             else if (percentage >= 80) message = "Luar biasa! Kamu benar-benar paham materinya.";
+             else if (percentage >= 50) message = "Bagus! Sedikit lagi latihan dan kamu akan jadi ahli.";
+             else message = "Terus mencoba! Tinjau kembali materinya dan kamu pasti bisa.";
+            const essayResults = quizState.userAnswers.filter(a => a.ideal).map(a => `<div class="bg-white/50 p-4 rounded-2xl text-left"><p class="font-bold text-c-text">${a.question}</p><p class="text-sm mt-2"><span class="font-semibold text-c-accent">Jawabanmu:</span> ${a.answer}</p><p class="text-sm mt-2"><span class="font-semibold text-green-600">Jawaban Ideal:</span> ${a.ideal}</p></div>`).join('');
+            dom.quizContainer.innerHTML = `<div class="text-center"><h1 class="text-3xl md:text-4xl font-bold text-c-primary mb-4">Kuis Selesai!</h1><p class="text-2xl text-c-text/90 mb-2">Skor Pilihan Ganda:</p><p class="text-6xl font-extrabold text-c-accent mb-8">${quizState.score}/${mcqCount}</p><p class="text-lg text-c-text/80 mb-8">${message}</p>${essayResults.length > 0 ? `<h3 class="text-2xl font-bold text-c-text mb-4 mt-8">Tinjauan Esai</h3><div class="space-y-4">${essayResults}</div>` : ''}<button id="restart-quiz-btn" class="w-full mt-8 bg-c-primary text-white font-bold py-4 px-6 rounded-full hover:bg-c-accent transition-transform transform hover:scale-105 shadow-lg text-xl">Coba Lagi</button></div>`;
+        }
+
+        function init() {
+            totalMaterials = Object.values(materialsData).reduce((sum, level) => sum + level.items.length, 0);
+            
+            loadUserSession();
+            updateUIForLoginState();
+            showPage(userState.isLoggedIn ? 'home' : 'login');
+
+            document.body.addEventListener('click', (e) => {
+                const navTarget = e.target.closest('[data-page]');
+                if (navTarget) {
+                    e.preventDefault();
+                    const pageId = navTarget.dataset.page;
+                    const materialId = navTarget.dataset.materialId;
+                    showPage(pageId);
+                    if (pageId === 'material-detail' && materialId) {
+                        renderMaterialDetail(materialId);
+                    }
+                }
+                const completeButton = e.target.closest('#complete-material-btn');
+                if (completeButton && !completeButton.disabled) {
+                    const materialId = completeButton.dataset.materialId;
+                    if (!userState.progress.includes(materialId)) {
+                        userState.progress.push(materialId);
+                        saveProgress();
+                        updateProgressUI();
+                        completeButton.disabled = true;
+                        completeButton.textContent = '✓ Telah Selesai';
+                        completeButton.classList.add('opacity-50', 'cursor-not-allowed');
+                        alert(`Hebat! Materi "${materialDetailsData[materialId].title}" telah ditandai selesai.`);
+                    }
+                }
+            });
+
+            dom.loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = "Andi";
+                const email = document.getElementById('login-email').value;
+                if(email) {
+                    alert(`Login berhasil! Selamat datang kembali, ${name}!`);
+                    handleLogin(name, email);
+                } else {
+                    alert('Silakan masukkan email.');
+                }
+            });
+
+            dom.registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('register-name').value;
+                const email = document.getElementById('register-email').value;
+                 if(name && email) {
+                    alert('Registrasi berhasil! Anda akan diarahkan ke halaman utama.');
+                    handleLogin(name, email);
+                } else {
+                    alert('Silakan lengkapi nama dan email.');
+                }
+            });
+
+            dom.logoutButton.addEventListener('click', () => {
+                if (confirm('Apakah Anda yakin ingin keluar?')) {
+                    handleLogout();
+                }
+            });
+
+            dom.materialTabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    dom.materialTabs.forEach(t => t.classList.remove('tab-active'));
+                    e.currentTarget.classList.add('tab-active');
+                    renderMaterialContent(e.currentTarget.dataset.level);
+                });
+            });
+
+            [dom.apertureSlider, dom.shutterSlider, dom.isoSlider].forEach(s => { 
+                if(s) s.addEventListener('input', updateSimulator) 
+            });
+
+            dom.quizContainer.addEventListener('click', (e) => {
+                if (e.target.id === 'start-quiz-btn') showQuestion();
+                if (e.target.id === 'restart-quiz-btn') startQuiz();
+                if (e.target.id === 'next-question-btn') nextQuestion();
+                if (e.target.classList.contains('quiz-option')) handleAnswer(e);
+            });
+            
+            renderMaterialContent(1);
+            updateSimulator();
+        }
+
+        init();
+    });
+    </script>
+</body>
+</html>
